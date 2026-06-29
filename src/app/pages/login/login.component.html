@@ -1,0 +1,31 @@
+<div class="login-page">
+  <div class="login-card">
+    <div class="brand">
+      <div class="brand-logo-wrap">
+        <img src="/recom-logo.png" alt="ReCom" class="brand-logo" />
+      </div>
+      <span class="brand-eyebrow">Admin portal</span>
+      <p>Provident Fund · Payroll · HRMS</p>
+    </div>
+
+    <form (ngSubmit)="submit()" class="login-form">
+      @if (error()) {
+        <div class="error-banner">{{ error() }}</div>
+      }
+
+      <label>
+        <span>Email</span>
+        <input type="email" [(ngModel)]="email" name="email" autocomplete="username" required />
+      </label>
+
+      <label>
+        <span>Password</span>
+        <input type="password" [(ngModel)]="password" name="password" autocomplete="current-password" required />
+      </label>
+
+      <button type="submit" class="btn primary" [disabled]="loading()">
+        {{ loading() ? 'Signing in…' : 'Sign in' }}
+      </button>
+    </form>
+  </div>
+</div>

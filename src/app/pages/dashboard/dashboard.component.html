@@ -1,0 +1,137 @@
+@if (loading() && !stats()) {
+  <div class="loading">Loading dashboard…</div>
+} @else if (error()) {
+  <div class="error">Error: {{ error() }}</div>
+} @else {
+  <div class="dashboard">
+    <header class="dash-header">
+      <div class="dash-brand">
+        <div class="brand-logo-wrap">
+          <img src="/recom-logo.png" alt="ReCom" class="brand-logo" />
+        </div>
+        <span class="brand-divider" aria-hidden="true"></span>
+        <div class="brand-copy">
+          <span class="brand-eyebrow">Admin</span>
+          <p class="subtitle">Service request leads — Provident Fund, Payroll Management, HRMS</p>
+        </div>
+      </div>
+      <div class="header-actions">
+        <span class="user-email">{{ adminEmail }}</span>
+        <button class="btn secondary" (click)="refreshAll()">Refresh</button>
+        <button class="btn secondary" (click)="logout()">Sign out</button>
+      </div>
+    </header>
+
+    @if (stats(); as s) {
+      <div class="stats-grid">
+        <div class="stat-card">
+          <span class="stat-label">Total leads</span>
+          <strong class="stat-value">{{ s.totalLeads }}</strong>
+        </div>
+        <div class="stat-card">
+          <span class="stat-label">This month</span>
+          <strong class="stat-value">{{ s.leadsThisMonth }}</strong>
+        </div>
+        <div class="stat-card">
+          <span class="stat-label">Latest lead</span>
+          <strong class="stat-value stat-date">{{ s.latestSubmittedAt | date:'medium' }}</strong>
+        </div>
+        <div class="stat-card wide">
+          <span class="stat-label">By service</span>
+          <div class="service-tags">
+            @for (svc of s.leadsByService; track svc.serviceName) {
+              <button class="tag" (click)="filterByService(svc.serviceName)">
+                {{ svc.serviceName }} ({{ svc.count }})
+              </button>
+            }
+          </div>
+        </div>
+      </div>
+    }
+
+    <div class="controls">
+      <input
+        type="text"
+        placeholder="Search name, company, phone, email…"
+        [ngModel]="searchTerm()"
+        (ngModelChange)="searchTerm.set($event)"
+        (keyup.enter)="applyFilters()"
+      />
+      <select [ngModel]="selectedService()" (ngModelChange)="selectedService.set($event); applyFilters()">
+        @for (svc of serviceOptions(); track svc) {
+          <option [value]="svc">{{ svc === 'All' ? 'All services' : svc }}</option>
+        }
+      </select>
+      <app-date-range-picker
+        [dateFrom]="dateFrom()"
+        [dateTo]="dateTo()"
+        (rangeApply)="onDateRangeApply($event)"
+      />
+      <button class="btn secondary" (click)="applyFilters()">Search</button>
+    </div>
+
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th class="col-index" (click)="requestSort('id')">#</th>
+            <th (click)="requestSort('name')">Name</th>
+            <th (click)="requestSort('company')">Company</th>
+            <th>Phone</th>
+            <th (click)="requestSort('services')">Services</th>
+            <th (click)="requestSort('submittedAt')">Submitted</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          @if (loading()) {
+            <tr><td colspan="7" class="empty">Loading…</td></tr>
+          } @else if (!listItems().length) {
+            <tr><td colspan="7" class="empty">No leads found.</td></tr>
+          } @else {
+            @for (item of listItems(); track item.id; let i = $index) {
+              <tr>
+                <td class="col-index">{{ rowNumber(i) }}</td>
+                <td><button class="link" (click)="selectedId.set(item.id)">{{ item.name }}</button></td>
+                <td>{{ item.company }}</td>
+                <td>{{ item.phone }}</td>
+                <td>
+                  <div class="row-tags">
+                    @for (svc of item.serviceNames; track svc) {
+                      <span class="chip">{{ svc }}</span>
+                    }
+                  </div>
+                </td>
+                <td>{{ item.submittedAt | date:'medium' }}</td>
+                <td class="actions">
+                  <button class="btn link" (click)="selectedId.set(item.id)">View</button>
+                  <button class="btn danger" (click)="delete(item.id)">Delete</button>
+                </td>
+              </tr>
+            }
+          }
+        </tbody>
+      </table>
+    </div>
+
+    <div class="pagination">
+      <div class="page-size">
+        <label>Rows</label>
+        <select [ngModel]="pageSize()" (ngModelChange)="changePageSize(+$event)">
+          <option [value]="10">10</option>
+          <option [value]="25">25</option>
+          <option [value]="50">50</option>
+        </select>
+      </div>
+      <div class="page-nav">
+        <button class="btn secondary" [disabled]="page() <= 1" (click)="goToPage(page() - 1)">Previous</button>
+        <span>Page {{ page() }} of {{ totalPages() || 1 }} · {{ totalCount() }} total</span>
+        <button class="btn secondary" [disabled]="page() >= totalPages()" (click)="goToPage(page() + 1)">Next</button>
+      </div>
+    </div>
+  </div>
+}
+
+@if (selectedId(); as id) {
+  <app-lead-details [leadId]="id" (close)="selectedId.set(null)" />
+}

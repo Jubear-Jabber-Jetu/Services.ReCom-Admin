@@ -1,0 +1,41 @@
+<div class="overlay" (click)="close.emit()">
+  <div class="modal" (click)="$event.stopPropagation()">
+    <button class="close" (click)="close.emit()">×</button>
+
+    @if (loading()) {
+      <p>Loading…</p>
+    } @else if (error()) {
+      <p class="error">{{ error() }}</p>
+    } @else {
+      @if (details(); as d) {
+        <h2>{{ d.name }}</h2>
+        <p class="meta">{{ d.company }} · ID #{{ d.id }} · {{ d.submittedAt | date:'medium' }}</p>
+
+        <section>
+          <h3>Contact</h3>
+          <dl class="detail-grid">
+            <dt>Phone</dt><dd>{{ d.phone }}</dd>
+            <dt>Email</dt><dd>{{ d.email || '—' }}</dd>
+            <dt>Company size</dt><dd>{{ d.companySize }}</dd>
+          </dl>
+        </section>
+
+        <section>
+          <h3>Services interested in</h3>
+          <div class="tags">
+            @for (s of d.services; track s.id) {
+              <span class="tag">{{ s.serviceName }}</span>
+            }
+          </div>
+        </section>
+
+        @if (d.details) {
+          <section>
+            <h3>Requirements / details</h3>
+            <p class="details-text">{{ d.details }}</p>
+          </section>
+        }
+      }
+    }
+  </div>
+</div>

@@ -1,0 +1,109 @@
+<div class="drp">
+  <button type="button" class="drp-trigger" [class.active]="hasSelection()" (click)="togglePanel()">
+    <svg class="drp-icon" viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M7 2a1 1 0 0 1 1 1v1h8V3a1 1 0 1 1 2 0v1h1a3 3 0 0 1 3 3v12a3 3 0 0 1-3 3H6a3 3 0 0 1-3-3V7a3 3 0 0 1 3-3h1V3a1 1 0 0 1 1-1Zm13 8H4v9a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-9ZM6 6a1 1 0 0 0-1 1v1h14V7a1 1 0 0 0-1-1H6Z"/>
+    </svg>
+    <span class="drp-label">{{ displayLabel() }}</span>
+    <svg class="drp-chevron" [class.open]="open()" viewBox="0 0 20 20" aria-hidden="true">
+      <path d="M5.5 7.5 10 12l4.5-4.5" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/>
+    </svg>
+  </button>
+
+  @if (open()) {
+    <div
+      class="drp-panel"
+      [class.compact]="compact()"
+      [style.top.px]="panelTop()"
+      [style.left.px]="panelLeft()"
+      [style.width.px]="panelWidth()"
+      (click)="$event.stopPropagation()"
+    >
+      <div class="drp-presets">
+        @for (p of presets; track p.id) {
+          <button
+            type="button"
+            class="preset"
+            [class.active]="activePreset() === p.id"
+            (click)="applyPreset(p.id)"
+          >{{ p.label }}</button>
+        }
+      </div>
+
+      <div class="drp-calendars">
+        <div class="cal">
+          <div class="cal-head">
+            <button type="button" class="nav" (click)="prevMonth()" aria-label="Previous month">‹</button>
+            <span>{{ monthLabel(0) }}</span>
+            @if (compact()) {
+              <button type="button" class="nav" (click)="nextMonth()" aria-label="Next month">›</button>
+            } @else {
+              <span class="spacer"></span>
+            }
+          </div>
+          <div class="cal-grid">
+            @for (wd of weekDays; track wd) {
+              <span class="wd">{{ wd }}</span>
+            }
+            @for (cell of calendarCells(0); track cell.iso) {
+              <button
+                type="button"
+                class="day"
+                [class.muted]="!cell.inMonth"
+                [class.today]="cell.isToday"
+                [class.in-range]="cell.inRange"
+                [class.start]="cell.isStart"
+                [class.end]="cell.isEnd"
+                (click)="selectDay(cell.iso)"
+                (mouseenter)="onDayHover(cell.iso)"
+                (mouseleave)="onDayLeave()"
+              >{{ cell.day }}</button>
+            }
+          </div>
+        </div>
+
+        @if (!compact()) {
+          <div class="cal">
+            <div class="cal-head">
+              <span class="spacer"></span>
+              <span>{{ monthLabel(1) }}</span>
+              <button type="button" class="nav" (click)="nextMonth()" aria-label="Next month">›</button>
+            </div>
+            <div class="cal-grid">
+              @for (wd of weekDays; track wd) {
+                <span class="wd">{{ wd }}</span>
+              }
+              @for (cell of calendarCells(1); track cell.iso) {
+                <button
+                  type="button"
+                  class="day"
+                  [class.muted]="!cell.inMonth"
+                  [class.today]="cell.isToday"
+                  [class.in-range]="cell.inRange"
+                  [class.start]="cell.isStart"
+                  [class.end]="cell.isEnd"
+                  (click)="selectDay(cell.iso)"
+                  (mouseenter)="onDayHover(cell.iso)"
+                  (mouseleave)="onDayLeave()"
+                >{{ cell.day }}</button>
+              }
+            </div>
+          </div>
+        }
+      </div>
+
+      <div class="drp-footer">
+        <span class="draft-label">
+          @if (draftFrom()) {
+            {{ formatDraft() }}
+          } @else {
+            Pick a start and end date
+          }
+        </span>
+        <div class="drp-actions">
+          <button type="button" class="btn ghost" (click)="clearDraft()">Clear</button>
+          <button type="button" class="btn primary" [disabled]="!draftFrom()" (click)="applyCustom()">Apply</button>
+        </div>
+      </div>
+    </div>
+  }
+</div>
